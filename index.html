@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kick Live | ثلاث واجهات + Respect + MT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Poppins', system-ui, sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0c18 0%, #020408 100%);
+            color: #f0f4ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(15, 20, 35, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(83, 252, 24, 0.3);
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #e0e8ff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn.active {
+            background: #53fc18;
+            color: #0a0c18;
+            border-color: #ffffff80;
+            box-shadow: 0 0 15px #53fc18;
+            transform: scale(1.02);
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: #2a3355;
+            border-color: #53fc18aa;
+            transform: translateY(-3px);
+        }
+
+        .views-container {
+            position: relative;
+            min-height: 580px;
+        }
+
+        .view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease-in-out, visibility 0.4s, transform 0.3s ease;
+            transform: translateX(20px);
+        }
+
+        .view.active-view {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            position: relative;
+        }
+
+        .card {
+            background: rgba(10, 13, 24, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 1.8rem;
+            border: 1px solid #2e3653;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #0f1424;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #2a3150;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .streams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        .stream-player {
+            background: #05080f;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            border: 1px solid #3a4168;
+        }
+
+        .player-title {
+            background: #0b0f1c;
+            padding: 10px 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .live-badge {
+            background: #e34234;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .search-box {
+            padding: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        #searchInput {
+            flex: 4;
+            background: #030712;
+            border: 2px solid #323a5e;
+            padding: 14px 22px;
+            border-radius: 60px;
+            color: white;
+            font-size: 1rem;
+            direction: ltr;
+        }
+
+        #searchInput:focus {
+            border-color: #53fc18;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: #1c2342;
+            border: none;
+            padding: 0 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #2f3a68;
+        }
+
+        #searchResults {
+            max-height: 600px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-card {
+            background: #111725dd;
+            border-radius: 1.2rem;
+            padding: 16px;
+            border: 1px solid #2a3152;
+            transition: 0.2s;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-icon {
+            width: 48px;
+            height: 48px;
+            background: #202948;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-add-fav {
+            background: #2d3560;
+            color: #ffeaac;
+        }
+
+        .btn-add-respect {
+            background: #1e3a2f;
+            color: #a3ffc2;
+            border: 1px solid #2e7d5e;
+        }
+
+        .btn-add-mt {
+            background: #3a2a4e;
+            color: #e2c7ff;
+            border: 1px solid #7a5c9e;
+        }
+
+        .btn-watch {
+            background: #2c6e2c;
+            color: white;
+        }
+
+        /* مشغل الفيديو المدمج مع خيارات الجودة */
+        .embedded-player {
+            margin-top: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+        }
+
+        .quality-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #0a0d18;
+            border-top: 1px solid #2a3152;
+            flex-wrap: wrap;
+        }
+
+        .quality-label {
+            font-size: 0.8rem;
+            color: #a3c2ff;
+        }
+
+        .quality-select {
+            background: #1a1f30;
+            border: 1px solid #3a4168;
+            padding: 6px 12px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .quality-select option {
+            background: #0a0d18;
+        }
+
+        .lists-tabs {
+            display: flex;
+            gap: 12px;
+            padding: 0 1.2rem;
+            margin-top: 1rem;
+            border-bottom: 1px solid #2a3152;
+        }
+
+        .list-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #b9c3f0;
+            cursor: pointer;
+            border-radius: 30px 30px 0 0;
+            transition: all 0.2s;
+        }
+
+        .list-tab-btn.active-list {
+            background: #1f2748;
+            color: #53fc18;
+            border-bottom: 2px solid #53fc18;
+        }
+
+        .list-content {
+            padding: 1.2rem;
+            max-height: 550px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .saved-item {
+            background: #0f1427;
+            border-radius: 1.2rem;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid #333c60;
+            transition: 0.2s;
+        }
+
+        .watch-stream-btn {
+            background: #2c6e2c;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .remove-item-btn {
+            background: #632e2e;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2rem;
+            color: #8f9bc2;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.7rem;
+            color: #6d7ba3;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="nav-bar">
+        <button class="nav-btn" data-view="streams">البث المباشر</button>
+        <button class="nav-btn" data-view="search">بحث وإضافة</button>
+        <button class="nav-btn" data-view="lists">قوائمي (Respect + MT + المفضلة)</button>
+    </div>
+
+    <div class="views-container">
+        <!-- الواجهة 1: البث المباشر الأساسي -->
+        <div id="streamsView" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <span>البث المباشر | الأساسيون</span>
+                    <span>مباشر على Kick</span>
+                </div>
+                <div class="streams-grid">
+                    <div class="stream-player">
+                        <div class="player-title">
+                            <span>دربحة @drb7h</span>
+                            <span class="live-badge">LIVE</span>
+                        </div>
+                        <div class="video-wrapper">
+                            <iframe src="https://player.kick.com/drb7h" allowfullscreen loading="lazy"></iframe>
+                        </div>
+                    </div>
+                    <div class="stream-player">
+                        <div class="player-title">
+                            <span>شونق @shongxbong</span>
+                            <span class="live-badge">LIVE</span>
+                        </div>
+                        <div class="video-wrapper">
+                            <iframe src="https://player.kick.com/shongxbong" allowfullscreen loading="lazy"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الواجهة 2: البحث -->
+        <div id="searchView" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <span>ابحث عن أي ستريمر على Kick</span>
+                    <span>أضفه إلى قائمتك</span>
+                </div>
+                <div class="search-box">
+                    <div class="input-group">
+                        <input type="text" id="searchInput" placeholder="" dir="ltr">
+                        <button class="btn-primary" id="searchBtn">بحث</button>
+                    </div>
+                    <div id="searchResults">
+                        <div class="empty-message">ابحث عن أي مستخدم</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الواجهة 3: القوائم الخاصة -->
+        <div id="listsView" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <span>قوائمي الشخصية</span>
+                    <span>Respect - MT - المفضلة</span>
+                </div>
+                <div class="lists-tabs">
+                    <button class="list-tab-btn active-list" data-list="favorites">المفضلة العامة</button>
+                    <button class="list-tab-btn" data-list="respect">Respect</button>
+                    <button class="list-tab-btn" data-list="mt">MT</button>
+                </div>
+                <div id="listContentContainer" class="list-content">
+                    <div class="empty-message">اختر قائمة لعرض المحتوى</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>جميع بياناتك محفوظة محلياً في متصفحك فقط.</footer>
+</div>
+
+<script>
+    // التبديل بين الواجهات الرئيسية
+    const mainViews = {
+        streams: document.getElementById('streamsView'),
+        search: document.getElementById('searchView'),
+        lists: document.getElementById('listsView')
+    };
+
+    function switchMainView(viewId) {
+        Object.values(mainViews).forEach(v => { if(v) v.classList.remove('active-view'); });
+        if(mainViews[viewId]) mainViews[viewId].classList.add('active-view');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if(btn.getAttribute('data-view') === viewId) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        if(viewId === 'lists') renderCurrentList();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const v = btn.getAttribute('data-view');
+            if(v === 'streams') switchMainView('streams');
+            else if(v === 'search') switchMainView('search');
+            else if(v === 'lists') switchMainView('lists');
+        });
+    });
+    switchMainView('streams');
+
+    // إدارة القوائم
+    let favorites = [];
+    let respectList = [];
+    let mtList = [];
+
+    function loadAllLists() {
+        const storedFav = localStorage.getItem('kick_favorites_general');
+        if(storedFav) try { favorites = JSON.parse(storedFav); } catch(e){ favorites = []; }
+        const storedRes = localStorage.getItem('kick_respect_list');
+        if(storedRes) try { respectList = JSON.parse(storedRes); } catch(e){ respectList = []; }
+        const storedMt = localStorage.getItem('kick_mt_list');
+        if(storedMt) try { mtList = JSON.parse(storedMt); } catch(e){ mtList = []; }
+        
+        if(favorites.length === 0) {
+            favorites = [
+                { username: "drb7h", displayName: "دربحة" },
+                { username: "shongxbong", displayName: "شونق" }
+            ];
+            saveFavorites();
+        }
+    }
+
+    function saveFavorites() { localStorage.setItem('kick_favorites_general', JSON.stringify(favorites)); }
+    function saveRespect() { localStorage.setItem('kick_respect_list', JSON.stringify(respectList)); }
+    function saveMt() { localStorage.setItem('kick_mt_list', JSON.stringify(mtList)); }
+
+    function addToGeneralFav(username, displayName) {
+        if(!favorites.find(f => f.username === username)) {
+            favorites.push({ username, displayName: displayName || username });
+            saveFavorites();
+            return true;
+        }
+        return false;
+    }
+    function addToRespect(username, displayName) {
+        if(!respectList.find(r => r.username === username)) {
+            respectList.push({ username, displayName: displayName || username });
+            saveRespect();
+            return true;
+        }
+        return false;
+    }
+    function addToMt(username, displayName) {
+        if(!mtList.find(m => m.username === username)) {
+            mtList.push({ username, displayName: displayName || username });
+            saveMt();
+            return true;
+        }
+        return false;
+    }
+    function removeFromList(listType, username) {
+        if(listType === 'favorites') { favorites = favorites.filter(f => f.username !== username); saveFavorites(); }
+        else if(listType === 'respect') { respectList = respectList.filter(r => r.username !== username); saveRespect(); }
+        else if(listType === 'mt') { mtList = mtList.filter(m => m.username !== username); saveMt(); }
+        renderCurrentList();
+    }
+
+    let currentActiveList = 'favorites';
+
+    function renderCurrentList() {
+        const container = document.getElementById('listContentContainer');
+        if(!container) return;
+        let data = [];
+        if(currentActiveList === 'favorites') data = favorites;
+        else if(currentActiveList === 'respect') data = respectList;
+        else data = mtList;
+        
+        if(data.length === 0) {
+            container.innerHTML = `<div class="empty-message">لا يوجد أي ستريمر في هذه القائمة.</div>`;
+            return;
+        }
+        container.innerHTML = '';
+        data.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'saved-item';
+            div.innerHTML = `
+                <div><strong>${escapeHtml(item.displayName)}</strong><br><span style="font-family:monospace; font-size:0.7rem; color:#b8f2a0;">@${item.username}</span></div>
+                <div style="display:flex; gap:8px;">
+                    <button class="watch-stream-btn" data-user="${item.username}" data-name="${escapeHtml(item.displayName)}">مشاهدة البث</button>
+                    <button class="remove-item-btn" data-user="${item.username}" data-list="${currentActiveList}">حذف</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('#listContentContainer .watch-stream-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const user = btn.getAttribute('data-user');
+                const name = btn.getAttribute('data-name');
+                openStreamInCurrentTab(user, name);
+            });
+        });
+        document.querySelectorAll('#listContentContainer .remove-item-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const user = btn.getAttribute('data-user');
+                const list = btn.getAttribute('data-list');
+                removeFromList(list, user);
+            });
+        });
+    }
+
+    // دالة لتوليد رابط البث مع جودة محددة
+    function getStreamUrl(username, quality) {
+        let qualityParam = '';
+        if(quality && quality !== 'auto') {
+            qualityParam = `?quality=${quality}`;
+        }
+        return `https://player.kick.com/${username}${qualityParam}`;
+    }
+
+    // فتح البث في نفس التبويب (في واجهة البحث)
+    let currentPlayerDiv = null;
+
+    function openStreamInCurrentTab(username, displayName) {
+        // ننتقل إلى واجهة البحث إذا لم نكن فيها
+        switchMainView('search');
+        
+        // ننظف حقل البحث ونضع اسم المستخدم
+        const searchInput = document.getElementById('searchInput');
+        if(searchInput) searchInput.value = username;
+        
+        // نبحث عنه ونعرض البث مباشرة
+        performSearchAndPlay(username, displayName);
+    }
+
+    function performSearchAndPlay(username, displayName) {
+        const q = username.trim();
+        if(!q) return;
+        
+        const resultsDiv = document.getElementById('searchResults');
+        const quality = document.getElementById('qualitySelect') ? document.getElementById('qualitySelect').value : 'auto';
+        
+        resultsDiv.innerHTML = `
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="user-info">
+                        <div class="avatar-icon">👤</div>
+                        <div>
+                            <div style="font-weight:bold;">${escapeHtml(displayName || q)}</div>
+                            <div style="font-family:monospace; font-size:0.7rem;">@${escapeHtml(q)}</div>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-sm btn-add-fav" data-user="${escapeHtml(q)}" data-name="${escapeHtml(displayName || q)}">المفضلة</button>
+                        <button class="btn-sm btn-add-respect" data-user="${escapeHtml(q)}" data-name="${escapeHtml(displayName || q)}">Respect</button>
+                        <button class="btn-sm btn-add-mt" data-user="${escapeHtml(q)}" data-name="${escapeHtml(displayName || q)}">MT</button>
+                    </div>
+                </div>
+                <div class="embedded-player">
+                    <div class="video-container">
+                        <iframe src="https://player.kick.com/${q}" allowfullscreen></iframe>
+                    </div>
+                    <div class="quality-control">
+                        <span class="quality-label">جودة البث:</span>
+                        <select class="quality-select" id="qualitySelect" data-user="${q}">
+                            <option value="auto">تلقائي</option>
+                            <option value="1080p">1080p</option>
+                            <option value="720p">720p</option>
+                            <option value="480p">480p</option>
+                            <option value="360p">360p</option>
+                            <option value="160p">160p</option>
+                        </select>
+                        <span style="font-size:0.7rem; color:#8f9bc2;">ملاحظة: جودة البث تعتمد على دعم اللاعب</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // ربط أزرار الإضافة
+        const favBtn = resultsDiv.querySelector('.btn-add-fav');
+        const respBtn = resultsDiv.querySelector('.btn-add-respect');
+        const mtBtn = resultsDiv.querySelector('.btn-add-mt');
+        
+        if(favBtn) {
+            favBtn.addEventListener('click', () => {
+                const user = favBtn.getAttribute('data-user');
+                const name = favBtn.getAttribute('data-name');
+                if(addToGeneralFav(user, name)) { 
+                    favBtn.innerText = 'تم الحفظ'; 
+                    setTimeout(()=> favBtn.innerText = 'المفضلة', 1200); 
+                } else { 
+                    alert('موجود مسبقاً في المفضلة'); 
+                }
+            });
+        }
+        if(respBtn) {
+            respBtn.addEventListener('click', () => {
+                const user = respBtn.getAttribute('data-user');
+                const name = respBtn.getAttribute('data-name');
+                if(addToRespect(user, name)) { 
+                    respBtn.innerText = 'تم الحفظ'; 
+                    setTimeout(()=> respBtn.innerText = 'Respect', 1200); 
+                } else { 
+                    alert('موجود بالفعل في قائمة Respect'); 
+                }
+            });
+        }
+        if(mtBtn) {
+            mtBtn.addEventListener('click', () => {
+                const user = mtBtn.getAttribute('data-user');
+                const name = mtBtn.getAttribute('data-name');
+                if(addToMt(user, name)) { 
+                    mtBtn.innerText = 'تم الحفظ'; 
+                    setTimeout(()=> mtBtn.innerText = 'MT', 1200); 
+                } else { 
+                    alert('موجود في قائمة MT من قبل'); 
+                }
+            });
+        }
+        
+        // ربط تغيير الجودة
+        const qualitySelect = document.getElementById('qualitySelect');
+        if(qualitySelect) {
+            qualitySelect.addEventListener('change', function() {
+                const user = this.getAttribute('data-user');
+                const newQuality = this.value;
+                const iframe = document.querySelector('#searchResults iframe');
+                if(iframe) {
+                    let newUrl = `https://player.kick.com/${user}`;
+                    if(newQuality !== 'auto') {
+                        newUrl += `?quality=${newQuality}`;
+                    }
+                    iframe.src = newUrl;
+                }
+            });
+        }
+    }
+
+    // البحث العادي
+    function performSearch(query) {
+        const resultsDiv = document.getElementById('searchResults');
+        if(!query.trim()) {
+            resultsDiv.innerHTML = `<div class="empty-message">اكتب اسم مستخدم ثم اضغط بحث</div>`;
+            return;
+        }
+        const q = query.trim();
+        
+        resultsDiv.innerHTML = `
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="user-info">
+                        <div class="avatar-icon">👤</div>
+                        <div>
+                            <div style="font-weight:bold;">${escapeHtml(q)}</div>
+                            <div style="font-family:monospace; font-size:0.7rem;">@${escapeHtml(q)}</div>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-sm btn-add-fav" data-user="${escapeHtml(q)}" data-name="${escapeHtml(q)}">المفضلة</button>
+                        <button class="btn-sm btn-add-respect" data-user="${escapeHtml(q)}" data-name="${escapeHtml(q)}">Respect</button>
+                        <button class="btn-sm btn-add-mt" data-user="${escapeHtml(q)}" data-name="${escapeHtml(q)}">MT</button>
+                    </div>
+                </div>
+                <div class="embedded-player">
+                    <div class="video-container">
+                        <iframe src="https://player.kick.com/${q}" allowfullscreen></iframe>
+                    </div>
+                    <div class="quality-control">
+                        <span class="quality-label">جودة البث:</span>
+                        <select class="quality-select" id="qualitySelect" data-user="${q}">
+                            <option value="auto">تلقائي</option>
+                            <option value="1080p">1080p</option>
+                            <option value="720p">720p</option>
+                            <option value="480p">480p</option>
+                            <option value="360p">360p</option>
+                            <option value="160p">160p</option>
+                        </select>
+                        <span style="font-size:0.7rem; color:#8f9bc2;">ملاحظة: جودة البث تعتمد على دعم اللاعب</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        const favBtn = resultsDiv.querySelector('.btn-add-fav');
+        const respBtn = resultsDiv.querySelector('.btn-add-respect');
+        const mtBtn = resultsDiv.querySelector('.btn-add-mt');
+        
+        if(favBtn) {
+            favBtn.addEventListener('click', () => {
+                const user = favBtn.getAttribute('data-user');
+                const name = favBtn.getAttribute('data-name');
+                if(addToGeneralFav(user, name)) { 
+                    favBtn.innerText = 'تم الحفظ'; 
+                    setTimeout(()=> favBtn.innerText = 'المفضلة', 1200); 
+                } else { 
+                    alert('موجود مسبقاً في المفضلة'); 
+                }
+            });
+        }
+        if(respBtn) {
+            respBtn.addEventListener('click', () => {
+                const user = respBtn.getAttribute('data-user');
+                const name = respBtn.getAttribute('data-name');
+                if(addToRespect(user, name)) { 
+                    respBtn.innerText = 'تم الحفظ'; 
+                    setTimeout(()=> respBtn.innerText = 'Respect', 1200); 
+                } else { 
+                    alert('موجود بالفعل في قائمة Respect'); 
+                }
+            });
+        }
+        if(mtBtn) {
+            mtBtn.addEventListener('click', () => {
+                const user = mtBtn.getAttribute('data-user');
+                const name = mtBtn.getAttribute('data-name');
+                if(addToMt(user, name)) { 
+                    mtBtn.innerText = 'تم الحفظ'; 
+                    setTimeout(()=> mtBtn.innerText = 'MT', 1200); 
+                } else { 
+                    alert('موجود في قائمة MT من قبل'); 
+                }
+            });
+        }
+        
+        const qualitySelect = document.getElementById('qualitySelect');
+        if(qualitySelect) {
+            qualitySelect.addEventListener('change', function() {
+                const user = this.getAttribute('data-user');
+                const newQuality = this.value;
+                const iframe = document.querySelector('#searchResults iframe');
+                if(iframe) {
+                    let newUrl = `https://player.kick.com/${user}`;
+                    if(newQuality !== 'auto') {
+                        newUrl += `?quality=${newQuality}`;
+                    }
+                    iframe.src = newUrl;
+                }
+            });
+        }
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) { 
+            if(m === '&') return '&amp;'; 
+            if(m === '<') return '&lt;'; 
+            if(m === '>') return '&gt;'; 
+            return m; 
+        });
+    }
+
+    // تشغيل كل شيء
+    loadAllLists();
+    setupListTabs();
+    renderCurrentList();
+    
+    function setupListTabs() {
+        const tabs = document.querySelectorAll('.list-tab-btn');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active-list'));
+                tab.classList.add('active-list');
+                const listType = tab.getAttribute('data-list');
+                if(listType === 'favorites') currentActiveList = 'favorites';
+                else if(listType === 'respect') currentActiveList = 'respect';
+                else if(listType === 'mt') currentActiveList = 'mt';
+                renderCurrentList();
+            });
+        });
+    }
+    
+    const searchBtn = document.getElementById('searchBtn');
+    const searchInput = document.getElementById('searchInput');
+    if(searchBtn) searchBtn.addEventListener('click', () => performSearch(searchInput.value));
+    if(searchInput) searchInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') performSearch(searchInput.value); });
+</script>
+</body>
+</html>
